@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLIQ — Fold. Ride. Repeat.</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --lime:#C5F135;
+  --lime-dark:#9BBF20;
+  --ink:#0C0C0E;
+  --ink2:#2D2D35;
+  --mid:#6B6B7B;
+  --muted:#9B9BAB;
+  --rule:#E4E4EC;
+  --bg:#FAFAF8;
+  --card:#F4F4F0;
+  --serif:'DM Serif Display',Georgia,serif;
+  --sans:'DM Sans',system-ui,sans-serif;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ── CURSOR ── */
+.cursor{width:10px;height:10px;background:var(--lime);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transition:transform 0.15s,width 0.2s,height 0.2s;transform:translate(-50%,-50%)}
+.cursor.big{width:40px;height:40px;background:transparent;border:1.5px solid var(--lime-dark)}
+
+/* ── NAV ── */
+nav{position:fixed;inset:0 0 auto 0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:0 48px;height:64px;background:rgba(250,250,248,0.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--rule)}
+.logo{font-family:var(--serif);font-size:24px;letter-spacing:-0.5px;color:var(--ink)}
+.logo em{font-style:normal;background:var(--lime);padding:0 4px}
+.nav-links{display:flex;gap:32px;align-items:center}
+.nav-links a{font-size:13px;font-weight:500;color:var(--mid);text-decoration:none;letter-spacing:0.2px;transition:color 0.2s}
+.nav-links a:hover{color:var(--ink)}
+.nav-pill{background:var(--ink);color:var(--bg)!important;padding:8px 20px;border-radius:100px;font-size:13px!important;transition:background 0.2s!important}
+.nav-pill:hover{background:var(--ink2)!important}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;padding:120px 48px 80px;gap:0;align-items:center;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:0;top:0;bottom:0;width:50%;background:var(--ink);z-index:0}
+.hero-left{position:relative;z-index:2;padding-right:60px}
+.hero-eyebrow{font-size:11px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:28px;display:flex;align-items:center;gap:12px}
+.hero-eyebrow::before{content:'';width:32px;height:1px;background:var(--lime)}
+.hero-h1{font-family:var(--serif);font-size:clamp(72px,8vw,112px);line-height:0.92;letter-spacing:-2px;color:var(--ink);margin-bottom:32px}
+.hero-h1 .accent{color:var(--lime-dark);font-style:italic}
+.hero-body{font-size:17px;font-weight:300;color:var(--mid);line-height:1.75;max-width:420px;margin-bottom:40px}
+.hero-stats{display:flex;gap:32px}
+.hs{display:flex;flex-direction:column;gap:4px}
+.hs-n{font-family:var(--serif);font-size:36px;color:var(--ink);letter-spacing:-1px;line-height:1}
+.hs-l{font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.hero-right{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;padding-left:60px}
+.hero-badge{background:var(--lime);width:280px;height:280px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative}
+.hero-badge-icon{font-size:96px;line-height:1}
+.hero-badge-tag{position:absolute;bottom:-14px;background:var(--bg);border:1px solid var(--rule);font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:6px 18px;color:var(--ink);white-space:nowrap}
+.hero-tagline{font-family:var(--serif);font-style:italic;font-size:18px;color:rgba(255,255,255,0.35);text-align:center;letter-spacing:0.5px}
+.scroll-hint{position:absolute;bottom:40px;left:48px;display:flex;align-items:center;gap:12px;font-size:11px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--muted);z-index:2}
+.scroll-hint::after{content:'';width:48px;height:1px;background:var(--rule)}
+
+/* ── MARQUEE ── */
+.marquee-wrap{background:var(--lime);overflow:hidden;padding:14px 0;border-top:1px solid var(--lime-dark);border-bottom:1px solid var(--lime-dark)}
+.marquee-track{display:flex;gap:0;animation:marquee 18s linear infinite;white-space:nowrap}
+.marquee-track span{font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--ink);padding:0 32px}
+.marquee-track span.dot::after{content:'·';margin-left:32px;opacity:0.4}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ── SECTIONS BASE ── */
+.section{padding:100px 48px}
+.section-inner{max-width:1160px;margin:0 auto}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.eyebrow::before{content:'';width:24px;height:1px;background:var(--lime-dark)}
+.sh{font-family:var(--serif);font-size:clamp(40px,5vw,64px);line-height:1;letter-spacing:-1.5px;color:var(--ink)}
+.sh em{font-style:italic;color:var(--mid)}
+.rule{width:100%;height:1px;background:var(--rule);margin:40px 0}
+
+/* ── PROBLEM ── */
+.problem-grid{display:grid;grid-template-columns:5fr 4fr;gap:80px;align-items:start;margin-top:60px}
+.problem-lead{font-size:20px;font-weight:300;color:var(--ink2);line-height:1.7;margin-bottom:32px}
+.problem-lead strong{font-weight:600;color:var(--ink)}
+.problem-body p{font-size:15px;color:var(--mid);line-height:1.8;margin-bottom:16px}
+.problem-numbers{display:flex;flex-direction:column;gap:0}
+.pn-item{padding:28px 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:1fr auto;align-items:start;gap:20px}
+.pn-item:first-child{border-top:1px solid var(--rule)}
+.pn-label{font-size:13px;color:var(--mid);line-height:1.6;max-width:160px}
+.pn-val{font-family:var(--serif);font-size:42px;letter-spacing:-1px;color:var(--ink);text-align:right;line-height:1}
+.pn-unit{font-size:12px;font-weight:500;color:var(--muted);text-align:right;margin-top:4px}
+.fail-cards{display:flex;flex-direction:column;gap:12px;margin-top:40px}
+.fail{background:var(--card);padding:20px 24px;border-left:2px solid var(--rule);transition:border-color 0.2s,background 0.2s}
+.fail:hover{border-color:var(--lime-dark);background:#EFEFE8}
+.fail h4{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.fail p{font-size:13px;color:var(--mid);line-height:1.6}
+
+/* ── SOLUTION ── */
+.solution-section{background:var(--ink);color:white}
+.solution-section .eyebrow{color:rgba(255,255,255,0.3)}
+.solution-section .sh{color:white}
+.solution-section .sh em{color:rgba(255,255,255,0.3)}
+.solution-section .rule{background:rgba(255,255,255,0.08)}
+.sol-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:60px}
+.sol-card{background:#16161F;padding:48px;position:relative;overflow:hidden}
+.sol-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--lime)}
+.sol-mode{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--lime);margin-bottom:20px}
+.sol-h{font-family:var(--serif);font-size:36px;color:white;line-height:1.1;letter-spacing:-0.5px;margin-bottom:20px}
+.sol-p{font-size:14px;color:rgba(255,255,255,0.45);line-height:1.85;font-weight:300}
+.sol-number{position:absolute;bottom:32px;right:40px;font-family:var(--serif);font-size:96px;color:rgba(255,255,255,0.04);line-height:1;letter-spacing:-4px;pointer-events:none}
+.sol-banner{background:var(--lime);padding:28px 48px;display:flex;align-items:center;gap:24px;margin-top:2px}
+.sol-banner-icon{font-size:28px;flex-shrink:0}
+.sol-banner p{font-size:15px;font-weight:600;color:var(--ink);line-height:1.5}
+
+/* ── SPECS ── */
+.specs-wrap{margin-top:60px}
+.specs-grid{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--rule)}
+.spec-cell{padding:28px 24px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);position:relative;overflow:hidden;transition:background 0.2s}
+.spec-cell:hover{background:var(--card)}
+.spec-cell:nth-child(4n){border-right:none}
+.spec-cell:nth-child(n+5){border-bottom:none}
+.spec-tag{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:white;background:var(--ink);display:inline-block;padding:3px 10px;margin-bottom:14px}
+.spec-v{font-family:var(--serif);font-size:22px;color:var(--ink);line-height:1.15;letter-spacing:-0.3px}
+.spec-s{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5}
+.spec-lime-dot{position:absolute;top:16px;right:16px;width:8px;height:8px;background:var(--lime);border-radius:50%}
+
+/* ── MARKET ── */
+.market-section{background:var(--card)}
+.tam-row{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:60px}
+.tam-card{background:white;padding:40px 32px;border-top:3px solid transparent;transition:border-color 0.3s}
+.tam-card:hover{border-color:var(--lime)}
+.tam-tier{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.tam-num{font-family:var(--serif);font-size:52px;letter-spacing:-2px;color:var(--ink);line-height:1}
+.tam-desc{font-size:13px;color:var(--mid);margin-top:8px;line-height:1.6}
+.extra-row{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:2px}
+.extra{background:var(--ink);padding:28px 24px}
+.extra-n{font-family:var(--serif);font-size:34px;color:var(--lime);letter-spacing:-1px;line-height:1}
+.extra-l{font-size:12px;color:rgba(255,255,255,0.4);margin-top:8px;line-height:1.5}
+
+/* ── COMPETITION ── */
+.comp-wrap{margin-top:60px;border:1px solid var(--rule);overflow:hidden}
+.comp-head{display:grid;grid-template-columns:2fr repeat(5,1fr);background:var(--ink)}
+.comp-head div{padding:14px 16px;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.4)}
+.comp-head div.fliq-h{background:var(--lime);color:var(--ink)}
+.comp-row{display:grid;grid-template-columns:2fr repeat(5,1fr);border-top:1px solid var(--rule)}
+.comp-row:nth-child(even){background:var(--card)}
+.comp-row div{padding:15px 16px;font-size:13px;color:var(--mid);display:flex;align-items:center}
+.comp-row div:first-child{font-weight:500;color:var(--ink);font-size:13px}
+.comp-row div.fliq-c{background:#F0FAD0;font-size:16px;color:#3D8A00;font-weight:700}
+.comp-row div.yes{color:#22C55E;font-size:15px}
+.comp-row div.no{color:var(--rule);font-size:15px}
+.comp-row div.na{color:var(--rule)}
+.comp-footer{background:var(--lime);padding:18px 24px;font-size:13px;font-weight:700;color:var(--ink)}
+
+/* ── BUSINESS ── */
+.biz-section{background:white}
+.biz-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:60px}
+.biz-card{padding:36px;border:1px solid var(--rule);position:relative;overflow:hidden;transition:border-color 0.2s,transform 0.2s}
+.biz-card:hover{border-color:var(--lime-dark);transform:translateY(-3px)}
+.biz-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--lime)}
+.biz-ico{font-size:32px;margin-bottom:20px;display:block}
+.biz-lbl{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.biz-price{font-family:var(--serif);font-size:28px;color:var(--ink);letter-spacing:-0.5px;line-height:1}
+.biz-margin{font-size:12px;font-weight:600;color:#16A34A;margin-top:6px;margin-bottom:16px}
+.biz-desc{font-size:13px;color:var(--mid);line-height:1.7}
+.y1{background:var(--ink);display:grid;grid-template-columns:repeat(4,1fr);margin-top:24px}
+.y1-cell{padding:28px 32px;border-right:1px solid rgba(255,255,255,0.06)}
+.y1-cell:last-child{border:none}
+.y1-n{font-family:var(--serif);font-size:30px;color:var(--lime);letter-spacing:-1px;line-height:1}
+.y1-l{font-size:10px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-top:8px}
+
+/* ── ROADMAP ── */
+.roadmap-section{background:var(--bg)}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:60px;border:1px solid var(--rule)}
+.phase{padding:40px 36px;border-right:1px solid var(--rule);position:relative;overflow:hidden}
+.phase:last-child{border:none}
+.phase-bg-num{position:absolute;bottom:-20px;right:-10px;font-family:var(--serif);font-size:160px;color:var(--rule);line-height:1;pointer-events:none;letter-spacing:-8px}
+.phase-tag{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--lime-dark);margin-bottom:6px}
+.phase-period{font-size:12px;color:var(--muted);margin-bottom:20px}
+.phase-title{font-family:var(--serif);font-size:26px;color:var(--ink);margin-bottom:24px;letter-spacing:-0.3px}
+.phase-items{list-style:none;display:flex;flex-direction:column;gap:10px}
+.phase-items li{font-size:13px;color:var(--mid);line-height:1.6;padding-left:16px;position:relative}
+.phase-items li::before{content:'→';position:absolute;left:0;color:var(--lime-dark);font-weight:700}
+.phase-active-bar{position:absolute;top:0;left:0;right:0;height:3px;background:var(--lime)}
+
+/* ── ASK ── */
+.ask-section{background:var(--ink)}
+.ask-section .eyebrow{color:rgba(255,255,255,0.3)}
+.ask-section .sh{color:white}
+.ask-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start;margin-top:60px}
+.ask-items{display:flex;flex-direction:column;gap:16px}
+.ask-card{background:#16161F;padding:28px 32px;border-left:2px solid var(--lime);position:relative}
+.ask-card-title{font-family:var(--serif);font-size:22px;color:white;margin-bottom:8px;letter-spacing:-0.3px}
+.ask-card-desc{font-size:13px;color:rgba(255,255,255,0.4);line-height:1.7}
+.ask-right{display:flex;flex-direction:column;gap:32px}
+.ask-quote-wrap{background:#16161F;padding:48px}
+.ask-quote-mark{font-family:var(--serif);font-size:80px;color:var(--lime);line-height:0.5;margin-bottom:16px}
+blockquote{font-family:var(--serif);font-style:italic;font-size:26px;color:white;line-height:1.35;letter-spacing:-0.3px}
+.ask-founder{display:flex;align-items:center;gap:16px;margin-top:32px}
+.founder-avi{width:48px;height:48px;background:var(--lime);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--ink)}
+.founder-meta p:first-child{font-size:15px;font-weight:500;color:white}
+.founder-meta p:last-child{font-size:12px;color:rgba(255,255,255,0.3)}
+.award-badge{background:#1A1A25;border:1px solid rgba(255,255,255,0.08);padding:24px 28px;display:flex;align-items:center;gap:16px}
+.award-icon{font-size:28px}
+.award-text p:first-child{font-size:13px;font-weight:600;color:white}
+.award-text p:last-child{font-size:12px;color:rgba(255,255,255,0.3)}
+
+/* ── FOOTER ── */
+footer{background:#08080C;padding:32px 48px;display:flex;align-items:center;justify-content:space-between}
+.footer-logo{font-family:var(--serif);font-size:20px;color:rgba(255,255,255,0.15)}
+.footer-logo em{font-style:normal;color:var(--lime)}
+footer p{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.15)}
+
+/* ── ANIMATIONS ── */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity 0.7s ease,transform 0.7s ease}
+.reveal.in{opacity:1;transform:none}
+.reveal-delay-1{transition-delay:0.1s}
+.reveal-delay-2{transition-delay:0.2s}
+.reveal-delay-3{transition-delay:0.3s}
+
+@media(max-width:900px){
+  nav{padding:0 24px}
+  .hero{grid-template-columns:1fr;padding:100px 24px 60px}
+  .hero::after{display:none}
+  .hero-right{display:none}
+  .section{padding:70px 24px}
+  .problem-grid,.sol-grid,.ask-grid{grid-template-columns:1fr}
+  .specs-grid{grid-template-columns:repeat(2,1fr)}
+  .tam-row,.biz-grid,.phases{grid-template-columns:1fr}
+  .extra-row,.y1{grid-template-columns:repeat(2,1fr)}
+  .comp-wrap{overflow-x:auto}
+  footer{flex-direction:column;gap:12px;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">FL<em>IQ</em></div>
+  <div class="nav-links">
+    <a href="#problem">Problem</a>
+    <a href="#solution">Solution</a>
+    <a href="#market">Market</a>
+    <a href="#business">Business</a>
+    <a href="#ask" class="nav-pill">The Ask →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">CavinKare–MMA Great Ideas Awards 2026</div>
+    <h1 class="hero-h1">India's<br><span class="accent">last mile,</span><br>solved.</h1>
+    <p class="hero-body">A foldable 3-wheel electric scooter that goes where no other vehicle can — through traffic, then inside the metro. Under ₹10,000.</p>
+    <div class="hero-stats">
+      <div class="hs">
+        <span class="hs-n">₹8,999</span>
+        <span class="hs-l">Retail Price</span>
+      </div>
+      <div class="hs">
+        <span class="hs-n">15 km</span>
+        <span class="hs-l">Range</span>
+      </div>
+      <div class="hs">
+        <span class="hs-n">3 sec</span>
+        <span class="hs-l">Fold Time</span>
+      </div>
+      <div class="hs">
+        <span class="hs-n">0</span>
+        <span class="hs-l">License Needed</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-badge">
+      <div class="hero-badge-icon">🛴</div>
+      <div class="hero-badge-tag">3-Wheel Electric</div>
+    </div>
+    <div class="hero-tagline">Fold. Ride. Repeat.</div>
+  </div>
+  <div class="scroll-hint">Scroll to explore</div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="dot">Fold in 3 seconds</span>
+    <span class="dot">250W BLDC Motor</span>
+    <span class="dot">No License Required</span>
+    <span class="dot">Metro-Carry Ready</span>
+    <span class="dot">₹8,999 Retail</span>
+    <span class="dot">15 km Range</span>
+    <span class="dot">3-Wheel Stability</span>
+    <span class="dot">Under 12 kg</span>
+    <span class="dot">Fold in 3 seconds</span>
+    <span class="dot">250W BLDC Motor</span>
+    <span class="dot">No License Required</span>
+    <span class="dot">Metro-Carry Ready</span>
+    <span class="dot">₹8,999 Retail</span>
+    <span class="dot">15 km Range</span>
+    <span class="dot">3-Wheel Stability</span>
+    <span class="dot">Under 12 kg</span>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section class="section" id="problem">
+  <div class="section-inner">
+    <div class="eyebrow reveal">The Problem</div>
+    <h2 class="sh reveal reveal-delay-1">India's last mile<br><em>is broken.</em></h2>
+
+    <div class="problem-grid">
+      <div>
+        <p class="problem-lead reveal">Every morning, hundreds of commuters walk out of a metro station and immediately face a broken gap. They paid ₹20 for a clean metro ride. <strong>Now they pay ₹100 for an auto covering 2 km.</strong></p>
+        <div class="problem-body reveal">
+          <p>Over 22 working days, a single last-mile auto habit costs ₹1,760–3,300 per month — more than a Delhi Metro monthly pass of ₹900. The commuter did everything right. The system failed them at the final step.</p>
+          <p>India loses ₹1.5 lakh crore annually to urban congestion. A measurable fraction of that loss traces directly to one gap that no affordable solution has ever closed: the last 1–3 km between a transit stop and the destination.</p>
+        </div>
+
+        <div class="fail-cards reveal">
+          <div class="fail">
+            <h4>E-Scooters — ₹80,000+</h4>
+            <p>Cannot enter a metro station. Require license and registration. 8× over budget for most commuters.</p>
+          </div>
+          <div class="fail">
+            <h4>Bicycles — No electric assist</h4>
+            <p>Cannot fold small enough to carry aboard transit. Weather-dependent. No assist on Indian summer roads.</p>
+          </div>
+          <div class="fail">
+            <h4>Shared E-Bikes — App-dependent</h4>
+            <p>Unavailable at most metro exits. Cannot be taken inside transit. Docking stations rarely where needed.</p>
+          </div>
+          <div class="fail">
+            <h4>Auto-Rickshaws — ₹50–150/trip</h4>
+            <p>More than the metro pass over a month. Unavailable during peak hours. No control over cost or timing.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="problem-numbers reveal">
+        <div class="pn-item">
+          <div>
+            <div class="pn-label">Daily public transport users across India</div>
+          </div>
+          <div>
+            <div class="pn-val">500M+</div>
+            <div class="pn-unit">People</div>
+          </div>
+        </div>
+        <div class="pn-item">
+          <div>
+            <div class="pn-label">Annual cost of urban congestion to India</div>
+          </div>
+          <div>
+            <div class="pn-val">₹1.5L Cr</div>
+            <div class="pn-unit">Per year</div>
+          </div>
+        </div>
+        <div class="pn-item">
+          <div>
+            <div class="pn-label">Monthly auto-rickshaw spend per commuter</div>
+          </div>
+          <div>
+            <div class="pn-val">₹3,300</div>
+            <div class="pn-unit">Per month</div>
+          </div>
+        </div>
+        <div class="pn-item">
+          <div>
+            <div class="pn-label">Commuters spending over 1 hour on last-mile daily</div>
+          </div>
+          <div>
+            <div class="pn-val">48%</div>
+            <div class="pn-unit">Of users</div>
+          </div>
+        </div>
+        <div class="pn-item">
+          <div>
+            <div class="pn-label">Competitors under ₹10K that fold into a metro</div>
+          </div>
+          <div>
+            <div class="pn-val">0</div>
+            <div class="pn-unit">Products</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section class="section solution-section" id="solution">
+  <div class="section-inner">
+    <div class="eyebrow reveal">The Solution</div>
+    <h2 class="sh reveal reveal-delay-1">Meet <em>FLIQ.</em></h2>
+    <div class="rule"></div>
+
+    <div class="sol-grid">
+      <div class="sol-card reveal">
+        <div class="sol-mode">⚡ Ride Mode</div>
+        <div class="sol-h">Through traffic.<br>On footpaths.<br>No license.</div>
+        <p class="sol-p">A 250W BLDC hub motor with thumb-throttle assist carries you at up to 24 km/h — just under the 25 km/h threshold where Indian motor vehicle law requires a license and registration. Three wheels mean any first-time rider is confident within 60 seconds. No balance skill. No wobble. No fear.</p>
+        <div class="sol-number">01</div>
+      </div>
+      <div class="sol-card reveal reveal-delay-1">
+        <div class="sol-mode">📦 Fold Mode</div>
+        <div class="sol-h">Into the metro.<br>Under the desk.<br>In the car boot.</div>
+        <p class="sol-p">The aluminium alloy stem collapses flat in 3 seconds. FLIQ rolls on its rear wheels like carry-on luggage — under any metro seat, in a DTC bus footwell, in a car boot. Weighs under 12 kg. Goes where no other electric vehicle in India can legally or physically go.</p>
+        <div class="sol-number">02</div>
+      </div>
+    </div>
+    <div class="sol-banner reveal">
+      <div class="sol-banner-icon">🏆</div>
+      <p>FLIQ is the only electric vehicle in India — at any price point — that legally and physically enters public transport. No competitor exists under ₹10,000 that combines electric assist, no-license, and carry-on capability.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SPECS -->
+<section class="section" id="specs">
+  <div class="section-inner">
+    <div class="eyebrow reveal">Under the Hood</div>
+    <h2 class="sh reveal reveal-delay-1">Built lean.<br><em>Built smart.</em></h2>
+    <div class="specs-wrap">
+      <div class="specs-grid">
+        <div class="spec-cell reveal">
+          <div class="spec-lime-dot"></div>
+          <div class="spec-tag">Wheels</div>
+          <div class="spec-v">3-Wheel<br>8" Pneumatic</div>
+          <div class="spec-s">Stable on broken roads &amp; footpaths</div>
+        </div>
+        <div class="spec-cell reveal reveal-delay-1">
+          <div class="spec-lime-dot"></div>
+          <div class="spec-tag">Motor</div>
+          <div class="spec-v">250W BLDC<br>Hub-integrated</div>
+          <div class="spec-s">No license / registration required</div>
+        </div>
+        <div class="spec-cell reveal reveal-delay-2">
+          <div class="spec-lime-dot"></div>
+          <div class="spec-tag">Battery</div>
+          <div class="spec-v">24V Li-ion<br>15–18 km range</div>
+          <div class="spec-s">Charges in 3 hrs via standard plug</div>
+        </div>
+        <div class="spec-cell reveal reveal-delay-3">
+          <div class="spec-lime-dot"></div>
+          <div class="spec-tag">Throttle</div>
+          <div class="spec-v">Thumb-controlled<br>electric assist</div>
+          <div class="spec-s">Manual push option for silent rolling</div>
+        </div>
+        <div class="spec-cell reveal">
+          <div class="spec-lime-dot"></div>
+          <div class="spec-tag">Frame</div>
+          <div class="spec-v">Aluminium alloy<br>Foldable stem</div>
+          <div class="spec-s">Folds flat in 3 seconds, locks secure</div>
+        </div>
+        <div class="spec-cell reveal reveal-delay-1">
+          <div class="spec-lime-dot"></div>
+          <div class="spec-tag">Weight</div>
+          <div class="spec-v">≤12 kg<br>Folded</div>
+          <div class="spec-s">Carry-on in metro, under office desk</div>
+        </div>
+        <div class="spec-cell reveal reveal-delay-2">
+          <div class="spec-lime-dot"></div>
+          <div class="spec-tag">Speed</div>
+          <div class="spec-v">&lt;25 km/h<br>Governed</div>
+          <div class="spec-s">Footpath-legal, no license needed</div>
+        </div>
+        <div class="spec-cell reveal reveal-delay-3">
+          <div class="spec-lime-dot"></div>
+          <div class="spec-tag">Build Cost</div>
+          <div class="spec-v">~₹6,700<br>Bill of Materials</div>
+          <div class="spec-s">Retail ₹8,999 — 55%+ margin at scale</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARKET -->
+<section class="section market-section" id="market">
+  <div class="section-inner">
+    <div class="eyebrow reveal">Market Opportunity</div>
+    <h2 class="sh reveal reveal-delay-1">A billion-person<br><em>gap.</em></h2>
+
+    <div class="tam-row">
+      <div class="tam-card reveal">
+        <div class="tam-tier">TAM</div>
+        <div class="tam-num">$4.2B</div>
+        <div class="tam-desc">India urban mobility market</div>
+      </div>
+      <div class="tam-card reveal reveal-delay-1">
+        <div class="tam-tier">SAM</div>
+        <div class="tam-num">$820M</div>
+        <div class="tam-desc">Last-mile micro-mobility segment</div>
+      </div>
+      <div class="tam-card reveal reveal-delay-2">
+        <div class="tam-tier">SOM</div>
+        <div class="tam-num">$82M</div>
+        <div class="tam-desc">Metro city early adopters</div>
+      </div>
+    </div>
+    <div class="extra-row">
+      <div class="extra reveal">
+        <div class="extra-n">500M+</div>
+        <div class="extra-l">Daily public transport users</div>
+      </div>
+      <div class="extra reveal reveal-delay-1">
+        <div class="extra-n">48%</div>
+        <div class="extra-l">Spend >1hr on last-mile daily</div>
+      </div>
+      <div class="extra reveal reveal-delay-2">
+        <div class="extra-n">3×</div>
+        <div class="extra-l">Faster than walking on last mile</div>
+      </div>
+      <div class="extra reveal reveal-delay-3">
+        <div class="extra-n">0</div>
+        <div class="extra-l">Sub-₹10K EVs that fold into metro</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPETITION -->
+<section class="section" id="competition">
+  <div class="section-inner">
+    <div class="eyebrow reveal">Why FLIQ Wins</div>
+    <h2 class="sh reveal reveal-delay-1">No one else<br><em>does all five.</em></h2>
+
+    <div class="comp-wrap reveal">
+      <div class="comp-head">
+        <div>Feature</div>
+        <div class="fliq-h">FLIQ</div>
+        <div>E-Scooter</div>
+        <div>Bicycle</div>
+        <div>Auto-Rick</div>
+        <div>Walking</div>
+      </div>
+      <div class="comp-row">
+        <div>Folds into metro / bus</div>
+        <div class="fliq-c">✓</div><div class="no">✗</div><div class="no">✗</div><div class="no">✗</div><div class="yes">✓</div>
+      </div>
+      <div class="comp-row">
+        <div>No license needed</div>
+        <div class="fliq-c">✓</div><div class="yes">✓</div><div class="yes">✓</div><div class="no">✗</div><div class="yes">✓</div>
+      </div>
+      <div class="comp-row">
+        <div>Under ₹10,000</div>
+        <div class="fliq-c">✓</div><div class="no">✗</div><div class="yes">✓</div><div class="na">—</div><div class="yes">✓</div>
+      </div>
+      <div class="comp-row">
+        <div>Electric assist</div>
+        <div class="fliq-c">✓</div><div class="yes">✓</div><div class="no">✗</div><div class="na">—</div><div class="no">✗</div>
+      </div>
+      <div class="comp-row">
+        <div>Footpath legal</div>
+        <div class="fliq-c">✓</div><div class="no">✗</div><div class="no">✗</div><div class="no">✗</div><div class="yes">✓</div>
+      </div>
+      <div class="comp-row">
+        <div>Zero running cost</div>
+        <div class="fliq-c">✓</div><div class="no">✗</div><div class="yes">✓</div><div class="no">✗</div><div class="yes">✓</div>
+      </div>
+      <div class="comp-footer">FLIQ is the only solution that checks every single box — no alternative at any price combines all six.</div>
+    </div>
+  </div>
+</section>
+
+<!-- BUSINESS -->
+<section class="section biz-section" id="business">
+  <div class="section-inner">
+    <div class="eyebrow reveal">Business Model</div>
+    <h2 class="sh reveal reveal-delay-1">How FLIQ<br><em>makes money.</em></h2>
+
+    <div class="biz-grid">
+      <div class="biz-card reveal">
+        <span class="biz-ico">🛒</span>
+        <div class="biz-lbl">D2C — Direct Sales</div>
+        <div class="biz-price">₹8,999–12,999</div>
+        <div class="biz-margin">~55% gross margin</div>
+        <p class="biz-desc">Instagram, Amazon, website. College students and young professionals in Delhi, Hyderabad, and Bengaluru. Pre-orders with ₹500 token bookings to validate demand before production.</p>
+      </div>
+      <div class="biz-card reveal reveal-delay-1">
+        <span class="biz-ico">🏢</span>
+        <div class="biz-lbl">B2B — Corporate Fleet</div>
+        <div class="biz-price">₹7,500/unit bulk</div>
+        <div class="biz-margin">~42% gross margin</div>
+        <p class="biz-desc">IT parks, universities, large campuses. Maintenance contracts create a recurring revenue stream beyond the initial sale. High volume, predictable cashflow.</p>
+      </div>
+      <div class="biz-card reveal reveal-delay-2">
+        <span class="biz-ico">⚙️</span>
+        <div class="biz-lbl">Accessories &amp; Spares</div>
+        <div class="biz-price">₹200–600/item</div>
+        <div class="biz-margin">~70% gross margin</div>
+        <p class="biz-desc">Battery packs, carry straps, wheel kits. High-margin recurring revenue that scales with the installed user base — the more units sold, the stronger the accessories tail.</p>
+      </div>
+    </div>
+
+    <div class="y1 reveal">
+      <div class="y1-cell">
+        <div class="y1-n">500</div>
+        <div class="y1-l">Units — Year 1</div>
+      </div>
+      <div class="y1-cell">
+        <div class="y1-n">₹9,500</div>
+        <div class="y1-l">Average Price</div>
+      </div>
+      <div class="y1-cell">
+        <div class="y1-n">₹47.5L</div>
+        <div class="y1-l">Gross Revenue</div>
+      </div>
+      <div class="y1-cell">
+        <div class="y1-n">~55%</div>
+        <div class="y1-l">Gross Margin</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="section roadmap-section" id="roadmap">
+  <div class="section-inner">
+    <div class="eyebrow reveal">Execution Plan</div>
+    <h2 class="sh reveal reveal-delay-1">Phased. Focused.<br><em>Fast.</em></h2>
+
+    <div class="phases">
+      <div class="phase reveal">
+        <div class="phase-active-bar"></div>
+        <div class="phase-bg-num">1</div>
+        <div class="phase-tag">Phase 1</div>
+        <div class="phase-period">0–6 Months</div>
+        <div class="phase-title">Prototype &amp; Validate</div>
+        <ul class="phase-items">
+          <li>Build working FLIQ unit from sourced components</li>
+          <li>10 beta testers — students &amp; commuters in Hyderabad</li>
+          <li>Document as video content for social validation</li>
+          <li>Submit to INSPIRE MANAK / NIF</li>
+        </ul>
+      </div>
+      <div class="phase reveal reveal-delay-1">
+        <div class="phase-bg-num">2</div>
+        <div class="phase-tag">Phase 2</div>
+        <div class="phase-period">6–12 Months</div>
+        <div class="phase-title">Launch D2C</div>
+        <ul class="phase-items">
+          <li>Instagram + Amazon product launch</li>
+          <li>₹500 token pre-order bookings</li>
+          <li>100 units — Delhi, Hyderabad, Bengaluru</li>
+          <li>Apply for EV startup grants</li>
+        </ul>
+      </div>
+      <div class="phase reveal reveal-delay-2">
+        <div class="phase-bg-num">3</div>
+        <div class="phase-tag">Phase 3</div>
+        <div class="phase-period">12–24 Months</div>
+        <div class="phase-title">Scale B2B</div>
+        <ul class="phase-items">
+          <li>IT park and campus fleet deals</li>
+          <li>EV subsidy eligibility exploration</li>
+          <li>Seed fundraise from EV investors</li>
+          <li>Expand to 5 metro cities</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ASK -->
+<section class="section ask-section" id="ask">
+  <div class="section-inner">
+    <div class="eyebrow reveal">The Ask</div>
+    <h2 class="sh reveal reveal-delay-1">Join us at<br>the start.</h2>
+    <div class="rule" style="background:rgba(255,255,255,0.08)"></div>
+
+    <div class="ask-grid">
+      <div class="ask-items">
+        <div class="ask-card reveal">
+          <div class="ask-card-title">₹5,00,000 — Seed Grant</div>
+          <div class="ask-card-desc">Prototype build, component sourcing, and first 10 beta units for real-world validation on Hyderabad commute routes. The BOM is ₹6,700 per unit — we have the plan, we need the start.</div>
+        </div>
+        <div class="ask-card reveal reveal-delay-1">
+          <div class="ask-card-title">Mentorship — Engineering + GTM</div>
+          <div class="ask-card-desc">Hardware engineers with EV or micro-mobility experience. Go-to-market advisors for D2C launch on Instagram and Amazon India.</div>
+        </div>
+        <div class="ask-card reveal reveal-delay-2">
+          <div class="ask-card-title">Network — Investors + Partners</div>
+          <div class="ask-card-desc">EV ecosystem connections, corporate campus B2B clients in IT parks, and media reach for product launch visibility across metro cities.</div>
+        </div>
+      </div>
+
+      <div class="ask-right">
+        <div class="ask-quote-wrap reveal">
+          <div class="ask-quote-mark">"</div>
+          <blockquote>Every great journey starts with three wheels.</blockquote>
+          <div class="ask-founder">
+            <div class="founder-avi">SSM</div>
+            <div class="founder-meta">
+              <p>Siva Sai Srithan Mahanti</p>
+              <p>Class 11, Rajahmundry · Founder, FLIQ</p>
+            </div>
+          </div>
+        </div>
+        <div class="award-badge reveal reveal-delay-1">
+          <div class="award-icon">🏅</div>
+          <div class="award-text">
+            <p>CavinKare–MMA ChinniKrishnan Great Ideas Awards 2026</p>
+            <p>Submitted under Great Ideas Category · Concept Stage · Deadline 22 June 2026</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">FL<em>IQ</em></div>
+  <p>Fold · Ride · Repeat · India's Last Mile, Reinvented</p>
+  <p>Great Ideas Awards 2026</p>
+</footer>
+
+<script>
+const cursor = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+});
+document.querySelectorAll('a,button,.biz-card,.fail,.spec-cell,.ask-card').forEach(el => {
+  el.addEventListener('mouseenter', () => cursor.classList.add('big'));
+  el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+});
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('in') });
+}, {threshold: 0.12});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
